@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Use Case Diagram" id="use-case">
+    <mxGraphModel dx="1414" dy="784" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="FinHelper&#xa;(Веб-приложение для учёта финансов)" vertex="1">
+          <mxGeometry height="400" width="500" x="200" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="👤 Пользователь" vertex="1">
+          <mxGeometry height="100" width="40" x="50" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="uc1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Добавить доход" vertex="1">
+          <mxGeometry height="40" width="120" x="280" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Добавить расход" vertex="1">
+          <mxGeometry height="40" width="120" x="450" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Редактировать&#xa;транзакцию" vertex="1">
+          <mxGeometry height="40" width="120" x="280" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Удалить&#xa;транзакцию" vertex="1">
+          <mxGeometry height="40" width="120" x="450" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="uc5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Просмотреть&#xa;баланс" vertex="1">
+          <mxGeometry height="40" width="120" x="280" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="uc6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Фильтровать&#xa;транзакции" vertex="1">
+          <mxGeometry height="40" width="120" x="450" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="uc7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Сменить валюту" vertex="1">
+          <mxGeometry height="40" width="120" x="280" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="uc8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Сменить пароль" vertex="1">
+          <mxGeometry height="40" width="120" x="450" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="uc9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Сменить аватар" vertex="1">
+          <mxGeometry height="40" width="120" x="280" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="uc10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Удалить аккаунт" vertex="1">
+          <mxGeometry height="40" width="120" x="450" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="link1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link2" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link3" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link4" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link5" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link6" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link7" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link8" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link9" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link10" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="uc10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

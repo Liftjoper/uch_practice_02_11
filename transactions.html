@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinHelper - Транзакции</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #666666;
+            --border-color: #eeeeee;
+            --navbar-bg: linear-gradient(135deg, #1a1a2e, #16213e);
+            --navbar-text: #ffffff;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --input-bg: #ffffff;
+            --input-border: #dddddd;
+            --button-primary: #0f3460;
+        }
+        body.dark {
+            --bg-primary: #121212;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border-color: #333333;
+            --navbar-bg: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            --navbar-text: #dddddd;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --input-bg: #2d2d2d;
+            --input-border: #444444;
+            --button-primary: #1a4a7a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        
+        .navbar {
+            background: var(--navbar-bg);
+            color: var(--navbar-text);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #ffd700; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: var(--navbar-text); text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; }
+        .nav-links a:hover, .nav-links a.active { background: #0f3460; color: white; }
+        .theme-toggle {
+            background: rgba(255,255,255,0.2); border: none; color: #ffd700; width: 40px; height: 40px;
+            border-radius: 50%; cursor: pointer; font-size: 1.2rem;
+        }
+        .user-menu { display: flex; align-items: center; gap: 15px; }
+        .user-menu span { color: #ffd700; }
+        .btn-logout { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+        .form-card, .transactions-table-container { background: var(--bg-card); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--card-shadow); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary); }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text-primary); font-size: 1rem; }
+        .type-toggle { display: flex; gap: 1rem; }
+        .type-option { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .btn { padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .btn-primary { background: var(--button-primary); color: white; }
+        .btn-secondary { background: #777; color: white; }
+        .btn-small { padding: 8px 16px; background: var(--button-primary); color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-outline { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; align-items: center; }
+        .filter-bar input, .filter-bar select { padding: 8px; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--text-primary); }
+        .transactions-table { width: 100%; border-collapse: collapse; }
+        .transactions-table th, .transactions-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .transactions-table th { background: var(--bg-primary); color: var(--text-primary); }
+        .transaction-income { color: #4caf50; font-weight: bold; }
+        .transaction-expense { color: #f44336; font-weight: bold; }
+        .edit-btn, .delete-btn { padding: 6px 12px; margin: 0 4px; border: none; border-radius: 6px; cursor: pointer; }
+        .edit-btn { background: #ffc107; color: #333; }
+        .delete-btn { background: #f44336; color: white; }
+        .empty-state { text-align: center; padding: 2rem; color: var(--text-secondary); }
+        .currency-hint { display: block; margin-top: 5px; font-size: 12px; color: var(--text-secondary); }
+        @media (max-width: 768px) { .navbar { flex-direction: column; gap: 1rem; } .transactions-table { display: block; overflow-x: auto; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><i class="fas fa-coins"></i><span>FinHelper</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html">Дашборд</a>
+            <a href="transactions.html" class="active">Транзакции</a>
+            <a href="analytics.html">Аналитика</a>
+            <a href="profile.html">Профиль</a>
+            <button class="theme-toggle" id="themeToggle"><i class="fas fa-sun"></i></button>
+        </div>
+        <div class="user-menu">
+            <span id="userNameDisplay"></span>
+            <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-card">
+            <h3 id="formTitle"><i class="fas fa-plus-circle"></i> Добавить транзакцию</h3>
+            <form id="transactionForm">
+                <input type="hidden" id="editId" value="">
+                <div class="form-group">
+                    <label>Тип *</label>
+                    <div class="type-toggle">
+                        <label class="type-option">
+                            <input type="radio" name="type" value="income" checked> Доход
+                        </label>
+                        <label class="type-option">
+                            <input type="radio" name="type" value="expense"> Расход
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Сумма *</label>
+                    <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                    <small class="currency-hint" id="currencyHint"></small>
+                </div>
+                <div class="form-group">
+                    <label>Категория *</label>
+                    <select id="category" required>
+                        <option value="">Выберите категорию</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата *</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Комментарий</label>
+                    <input type="text" id="comment" placeholder="Например: Продукты">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display:none;">Отмена</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="filter-bar">
+            <select id="filterCategory">
+                <option value="all">Все категории</option>
+            </select>
+            <input type="date" id="filterDateFrom" placeholder="С даты">
+            <input type="date" id="filterDateTo" placeholder="По дату">
+            <button id="applyFilterBtn" class="btn-small">Фильтр</button>
+            <button id="resetFilterBtn" class="btn-small btn-outline">Сброс</button>
+        </div>
+
+        <div class="transactions-table-container">
+            <table class="transactions-table">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Сумма</th>
+                        <th>Категория</th>
+                        <th>Дата</th>
+                        <th>Комментарий</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                    <tr><td colspan="6" class="empty-state">📭 Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // ========== ТЁМНАЯ ТЕМА ==========
+        function initTheme() {
+            const saved = localStorage.getItem('finhelper_theme');
+            if (saved === 'dark') {
+                document.body.classList.add('dark');
+                const icon = document.querySelector('#themeToggle i');
+                if (icon) icon.className = 'fas fa-moon';
+            }
+        }
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('finhelper_theme', isDark ? 'dark' : 'light');
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+        }
+        initTheme();
+        document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+        
+        // ========== КОНСТАНТЫ ==========
+        const USERS_KEY = 'finhelper_users';
+        const CURRENT_USER_KEY = 'finhelper_current_user';
+        
+        // Курсы валют (1 USD = 70 RUB, 1 EUR = 83 RUB)
+        const EXCHANGE_RATES = { 'RUB': 1, 'USD': 70, 'EUR': 83 };
+        const CURRENCY_SYMBOLS = { 'RUB': '₽', 'USD': '$', 'EUR': '€' };
+        
+        // Категории
+        const INCOME_CATEGORIES = ['Зарплата', 'Фриланс', 'Подарок', 'Кэшбэк', 'Другое'];
+        const EXPENSE_CATEGORIES = ['Продукты', 'Транспорт', 'Кафе', 'Развлечения', 'Коммуналка', 'Здоровье', 'Одежда', 'Другое'];
+        
+        // ========== ФУНКЦИИ РАБОТЫ С ПОЛЬЗОВАТЕЛЯМИ ==========
+        function loadUsers() {
+            const stored = localStorage.getItem(USERS_KEY);
+            if (stored) return JSON.parse(stored);
+            
+            // Демо-пользователи с транзакциями
+            const defaultUsers = {
+                'valet@mail.ru': {
+                    id: 'valet',
+                    name: 'Валет',
+                    email: 'valet@mail.ru',
+                    password: '1234',
+                    transactions: [
+                        { id: Date.now(), type: 'income', amount: 50000, category: 'Зарплата', date: new Date().toISOString().slice(0,10), comment: 'ЗП за месяц' },
+                        { id: Date.now()+1, type: 'expense', amount: 3500, category: 'Кафе', date: new Date().toISOString().slice(0,10), comment: 'Обед' },
+                        { id: Date.now()+2, type: 'expense', amount: 800, category: 'Транспорт', date: new Date().toISOString().slice(0,10), comment: 'Такси' }
+                    ],
+                    currency: 'RUB',
+                    createdAt: new Date().toISOString()
+                },
+                'demo@finhelper.ru': {
+                    id: 'demo',
+                    name: 'Демо Пользователь',
+                    email: 'demo@finhelper.ru',
+                    password: 'demo123',
+                    transactions: [
+                        { id: Date.now()+3, type: 'income', amount: 50000, category: 'Зарплата', date: new Date().toISOString().slice(0,10), comment: 'ЗП' },
+                        { id: Date.now()+4, type: 'expense', amount: 3500, category: 'Продукты', date: new Date().toISOString().slice(0,10), comment: 'Магнит' },
+                        { id: Date.now()+5, type: 'expense', amount: 800, category: 'Транспорт', date: new Date().toISOString().slice(0,10), comment: 'Такси' }
+                    ],
+                    currency: 'RUB',
+                    createdAt: new Date().toISOString()
+                }
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+            return defaultUsers;
+        }
+        
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+        
+        function getCurrentUser() {
+            const u = localStorage.getItem(CURRENT_USER_KEY);
+            return u ? JSON.parse(u) : null;
+        }
+        
+        function logout() {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            window.location.href = 'index.html';
+        }
+        
+        // Конвертация
+        function convertToRub(amount, sourceCurrency) {
+            if (sourceCurrency === 'RUB') return amount;
+            return amount * EXCHANGE_RATES[sourceCurrency];
+        }
+        
+        function convertFromRub(amountRub, targetCurrency) {
+            if (targetCurrency === 'RUB') return amountRub;
+            return amountRub / EXCHANGE_RATES[targetCurrency];
+        }
+        
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        const currentUser = getCurrentUser();
+        if (!currentUser) window.location.href = 'index.html';
+        
+        document.getElementById('userNameDisplay').innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.name}`;
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        
+        let users = loadUsers();
+        let userData = users[currentUser.email];
+        
+        if (!userData) {
+            userData = {
+                id: currentUser.id,
+                name: currentUser.name,
+                email: currentUser.email,
+                password: '1234',
+                transactions: [],
+                currency: 'RUB',
+                createdAt: new Date().toISOString()
+            };
+            users[currentUser.email] = userData;
+            saveUsers(users);
+        }
+        
+        let transactions = userData.transactions || [];
+        let currentCurrency = userData.currency || 'RUB';
+        
+        function formatAmount(amountRub) {
+            if (amountRub === undefined || isNaN(amountRub)) return '0.00 ' + CURRENCY_SYMBOLS[currentCurrency];
+            const converted = convertFromRub(amountRub, currentCurrency);
+            return converted.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + CURRENCY_SYMBOLS[currentCurrency];
+        }
+        
+        function updateCurrencyHint() {
+            const hint = document.getElementById('currencyHint');
+            hint.innerHTML = `💰 Сумма вводится в ${CURRENCY_SYMBOLS[currentCurrency]}`;
+        }
+        
+        function getCategories(type) {
+            return type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        }
+        
+        function populateCategories() {
+            const type = document.querySelector('input[name="type"]:checked').value;
+            const categories = getCategories(type);
+            const select = document.getElementById('category');
+            select.innerHTML = '<option value="">Выберите категорию</option>' + 
+                categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+        
+        function populateFilterCategories() {
+            const allCats = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
+            const filterSelect = document.getElementById('filterCategory');
+            filterSelect.innerHTML = '<option value="all">Все категории</option>' +
+                [...new Set(allCats)].map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+        
+        function setDefaultDate() {
+            const dateInput = document.getElementById('date');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0,10);
+            }
+        }
+        
+        function saveTransactionsToStorage() {
+            users[currentUser.email].transactions = transactions;
+            saveUsers(users);
+            localStorage.setItem('finhelper_updated', Date.now());
+        }
+        
+        function renderTable() {
+            let filtered = [...transactions];
+            const catFilter = document.getElementById('filterCategory').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            
+            if (catFilter !== 'all') filtered = filtered.filter(t => t.category === catFilter);
+            if (dateFrom) filtered = filtered.filter(t => t.date >= dateFrom);
+            if (dateTo) filtered = filtered.filter(t => t.date <= dateTo);
+            filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+            
+            const tbody = document.getElementById('transactionsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">📭 Нет транзакций</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(t => `
+                <tr>
+                    <td>${t.type === 'income' ? '💰 Доход' : '💸 Расход'}</td>
+                    <td class="transaction-${t.type}">${formatAmount(t.amount)}</td>
+                    <td>${t.category}</td>
+                    <td>${t.date}</td>
+                    <td>${t.comment || '-'}</td>
+                    <td>
+                        <button class="edit-btn" data-id="${t.id}"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn" data-id="${t.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => editTransaction(parseInt(btn.dataset.id)));
+            });
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteTransaction(parseInt(btn.dataset.id)));
+            });
+        }
+        
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+            
+            document.getElementById('editId').value = id;
+            document.querySelector(`input[name="type"][value="${transaction.type}"]`).checked = true;
+            const amountInCurrentCurrency = convertFromRub(transaction.amount, currentCurrency);
+            document.getElementById('amount').value = amountInCurrentCurrency.toFixed(2);
+            populateCategories();
+            document.getElementById('category').value = transaction.category;
+            document.getElementById('date').value = transaction.date;
+            document.getElementById('comment').value = transaction.comment || '';
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-edit"></i> Редактировать транзакцию';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        }
+        
+        function deleteTransaction(id) {
+            if (confirm('🗑️ Удалить транзакцию?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveTransactionsToStorage();
+                renderTable();
+                window.dispatchEvent(new StorageEvent('storage', { key: USERS_KEY }));
+            }
+        }
+        
+        function resetForm() {
+            document.getElementById('editId').value = '';
+            document.querySelector('input[name="type"][value="income"]').checked = true;
+            document.getElementById('amount').value = '';
+            populateCategories();
+            document.getElementById('category').value = '';
+            setDefaultDate();
+            document.getElementById('comment').value = '';
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Добавить транзакцию';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+        
+        document.getElementById('transactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const editId = document.getElementById('editId').value;
+            const type = document.querySelector('input[name="type"]:checked').value;
+            const amountInput = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            const comment = document.getElementById('comment').value;
+            
+            if (isNaN(amountInput) || amountInput <= 0) {
+                alert('❌ Введите корректную сумму');
+                return;
+            }
+            if (!category) {
+                alert('❌ Выберите категорию');
+                return;
+            }
+            if (!date) {
+                alert('❌ Выберите дату');
+                return;
+            }
+            
+            const amountInRub = convertToRub(amountInput, currentCurrency);
+            
+            if (editId) {
+                const index = transactions.findIndex(t => t.id == editId);
+                if (index !== -1) {
+                    transactions[index] = { ...transactions[index], type, amount: amountInRub, category, date, comment };
+                }
+            } else {
+                transactions.push({ id: Date.now(), type, amount: amountInRub, category, date, comment });
+            }
+            
+            saveTransactionsToStorage();
+            resetForm();
+            renderTable();
+            window.dispatchEvent(new StorageEvent('storage', { key: USERS_KEY }));
+        });
+        
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+        document.getElementById('applyFilterBtn').addEventListener('click', renderTable);
+        document.getElementById('resetFilterBtn').addEventListener('click', () => {
+            document.getElementById('filterCategory').value = 'all';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            renderTable();
+        });
+        
+        document.querySelectorAll('input[name="type"]').forEach(radio => {
+            radio.addEventListener('change', populateCategories);
+        });
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('type') === 'expense') {
+            document.querySelector('input[name="type"][value="expense"]').checked = true;
+            populateCategories();
+        }
+        
+        populateCategories();
+        populateFilterCategories();
+        setDefaultDate();
+        updateCurrencyHint();
+        renderTable();
+        
+        window.addEventListener('storage', (e) => {
+            if (e.key === USERS_KEY) {
+                users = loadUsers();
+                userData = users[currentUser.email] || { transactions: [], currency: 'RUB' };
+                transactions = userData.transactions || [];
+                currentCurrency = userData.currency || 'RUB';
+                updateCurrencyHint();
+                renderTable();
+            }
+        });
+        
+        setInterval(() => {
+            const freshUsers = loadUsers();
+            const freshCurrency = freshUsers[currentUser.email]?.currency;
+            if (freshCurrency !== currentCurrency) {
+                currentCurrency = freshCurrency;
+                updateCurrencyHint();
+                renderTable();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinHelper - Вход</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-container { width: 100%; max-width: 450px; padding: 20px; }
+        .auth-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .auth-header { text-align: center; margin-bottom: 2rem; }
+        .auth-header i { font-size: 3rem; color: #ffd700; }
+        .auth-header h1 { margin: 10px 0; color: #1a1a2e; }
+        .auth-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        .auth-tab {
+            flex: 1; padding: 10px; border: none; background: #f0f2f5;
+            cursor: pointer; border-radius: 10px; font-size: 1rem;
+        }
+        .auth-tab.active { background: #0f3460; color: white; }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-group input {
+            width: 100%; padding: 12px; border: 1px solid #ddd;
+            border-radius: 8px; font-size: 1rem;
+        }
+        .btn-block {
+            width: 100%; padding: 12px; background: #0f3460;
+            color: white; border: none; border-radius: 10px;
+            font-size: 1rem; cursor: pointer;
+        }
+        .btn-block:hover { background: #1a4a7a; }
+        .auth-message { margin-top: 1rem; text-align: center; }
+        .error-message { color: #f44336; background: #ffebee; padding: 10px; border-radius: 8px; }
+        .success-message { color: #4caf50; background: #e8f5e9; padding: 10px; border-radius: 8px; }
+        .demo-info {
+            margin-top: 1.5rem; padding: 10px; background: #f8f9fa;
+            border-radius: 8px; text-align: center; font-size: 12px; color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-coins"></i>
+                <h1>FinHelper</h1>
+                <p>Управляй своими финансами</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="valet@mail.ru" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPassword" placeholder="1234" required>
+                </div>
+                <button type="submit" class="btn-block">Войти</button>
+            </form>
+            
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="regName" placeholder="Ваше имя" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="example@mail.ru" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль (мин. 4 символа)</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Подтверждение пароля</label>
+                    <input type="password" id="regConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn-block">Зарегистрироваться</button>
+            </form>
+            
+            <div id="authMessage" class="auth-message"></div>
+            
+            <div class="demo-info">
+                <i class="fas fa-info-circle"></i> Тестовые аккаунты:<br>
+                <strong>valet@mail.ru</strong> / 1234 &nbsp;|&nbsp;
+                <strong>demo@finhelper.ru</strong> / demo123
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS_KEY = 'finhelper_users';
+        const CURRENT_USER_KEY = 'finhelper_current_user';
+
+        function loadUsers() {
+            const stored = localStorage.getItem(USERS_KEY);
+            if (stored) return JSON.parse(stored);
+            const defaultUsers = {
+                'valet@mail.ru': {
+                    id: 'valet',
+                    name: 'Валет',
+                    email: 'valet@mail.ru',
+                    password: '1234',
+                    transactions: [
+                        { id: Date.now(), type: 'income', amount: 50000, category: 'Зарплата', date: new Date().toISOString().slice(0,10), comment: 'ЗП за месяц' },
+                        { id: Date.now()+1, type: 'expense', amount: 3500, category: 'Кафе', date: new Date().toISOString().slice(0,10), comment: 'Обед' },
+                        { id: Date.now()+2, type: 'expense', amount: 800, category: 'Транспорт', date: new Date().toISOString().slice(0,10), comment: 'Такси' }
+                    ],
+                    currency: 'RUB',
+                    createdAt: new Date().toISOString()
+                },
+                'demo@finhelper.ru': {
+                    id: 'demo',
+                    name: 'Демо Пользователь',
+                    email: 'demo@finhelper.ru',
+                    password: 'demo123',
+                    transactions: [
+                        { id: Date.now()+3, type: 'income', amount: 50000, category: 'Зарплата', date: new Date().toISOString().slice(0,10), comment: 'ЗП' },
+                        { id: Date.now()+4, type: 'expense', amount: 3500, category: 'Продукты', date: new Date().toISOString().slice(0,10), comment: 'Магнит' },
+                        { id: Date.now()+5, type: 'expense', amount: 800, category: 'Транспорт', date: new Date().toISOString().slice(0,10), comment: 'Такси' }
+                    ],
+                    currency: 'RUB',
+                    createdAt: new Date().toISOString()
+                }
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+            return defaultUsers;
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+
+        function setCurrentUser(user) {
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        }
+
+        // Проверка авторизации
+        if (localStorage.getItem(CURRENT_USER_KEY)) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Переключение табов
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('loginForm').classList.toggle('active', this.dataset.tab === 'login');
+                document.getElementById('registerForm').classList.toggle('active', this.dataset.tab === 'register');
+                document.getElementById('authMessage').innerHTML = '';
+            });
+        });
+
+        // Вход
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const users = loadUsers();
+            const user = users[email];
+            
+            if (!user || user.password !== password) {
+                document.getElementById('authMessage').innerHTML = '<div class="error-message">❌ Неверный email или пароль</div>';
+                return;
+            }
+            
+            setCurrentUser({ id: user.id, name: user.name, email: user.email, currency: user.currency || 'RUB' });
+            window.location.href = 'dashboard.html';
+        });
+
+        // Регистрация
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirmPassword').value;
+            
+            if (!name || !email || !password) {
+                document.getElementById('authMessage').innerHTML = '<div class="error-message">❌ Заполните все поля</div>';
+                return;
+            }
+            if (password.length < 4) {
+                document.getElementById('authMessage').innerHTML = '<div class="error-message">❌ Пароль должен быть не менее 4 символов</div>';
+                return;
+            }
+            if (password !== confirm) {
+                document.getElementById('authMessage').innerHTML = '<div class="error-message">❌ Пароли не совпадают</div>';
+                return;
+            }
+            
+            const users = loadUsers();
+            if (users[email]) {
+                document.getElementById('authMessage').innerHTML = '<div class="error-message">❌ Пользователь уже существует</div>';
+                return;
+            }
+            
+            users[email] = {
+                id: Date.now().toString(),
+                name: name,
+                email: email,
+                password: password,
+                transactions: [],
+                currency: 'RUB',
+                createdAt: new Date().toISOString()
+            };
+            saveUsers(users);
+            document.getElementById('authMessage').innerHTML = '<div class="success-message">✅ Регистрация успешна! Теперь войдите.</div>';
+            document.getElementById('registerForm').reset();
+            document.querySelector('.auth-tab[data-tab="login"]').click();
+        });
+    </script>
+</body>
+</html>

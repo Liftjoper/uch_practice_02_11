@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinHelper - Профиль</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ========== ПЕРЕМЕННЫЕ ТЕМ ========== */
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #666666;
+            --border-color: #eeeeee;
+            --navbar-bg: linear-gradient(135deg, #1a1a2e, #16213e);
+            --navbar-text: #ffffff;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --input-bg: #ffffff;
+            --input-border: #dddddd;
+            --button-primary: #0f3460;
+        }
+
+        body.dark {
+            --bg-primary: #121212;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border-color: #333333;
+            --navbar-bg: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            --navbar-text: #dddddd;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --input-bg: #2d2d2d;
+            --input-border: #444444;
+            --button-primary: #1a4a7a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* ========== НАВИГАЦИЯ ========== */
+        .navbar {
+            background: var(--navbar-bg);
+            color: var(--navbar-text);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand i {
+            color: #ffd700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--navbar-text);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #0f3460;
+            color: white;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffd700;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu span {
+            color: #ffd700;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ========== ПРОФИЛЬ ========== */
+        .profile-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+        }
+
+        .profile-avatar-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .avatar-wrapper img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #0f3460;
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #0f3460;
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .avatar-edit-btn:hover {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        .avatar-selector {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: 12px;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .avatar-option {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .avatar-option:hover {
+            border-color: #0f3460;
+            transform: scale(1.05);
+        }
+
+        .profile-info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .profile-card h2, .profile-card h3 {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+
+        .profile-field {
+            margin-bottom: 1.2rem;
+        }
+
+        .profile-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-field .field-value {
+            font-size: 1.1rem;
+            font-weight: 500;
+            padding: 0.5rem;
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .danger-zone {
+            border: 1px solid #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .danger-zone p {
+            color: #f44336;
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-coins"></i>
+            <span>FinHelper</span>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Дашборд</a>
+            <a href="transactions.html"><i class="fas fa-list-ul"></i> Транзакции</a>
+            <a href="analytics.html"><i class="fas fa-chart-pie"></i> Аналитика</a>
+            <a href="profile.html" class="active"><i class="fas fa-user-circle"></i> Профиль</a>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+            </button>
+        </div>
+        <div class="user-menu">
+            <span id="userNameDisplay"></span>
+            <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="profile-container">
+            <div class="profile-avatar-section">
+                <div class="avatar-wrapper">
+                    <img id="profileAvatar" src="assets/avatars/avatar1.jpg" alt="Аватар" onerror="this.src='https://via.placeholder.com/180/0f3460/white?text=👤'">
+                    <button class="avatar-edit-btn" id="changeAvatarBtn">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+                <div class="avatar-selector" id="avatarSelector" style="display: none;">
+                    <h4>Выберите аватар</h4>
+                    <div class="avatar-grid" id="avatarGrid">
+                        <!-- Сюда будут загружены аватары -->
+                        <div class="avatar-placeholder">Загрузка...</div>
+                    </div>
+                    <div class="avatar-upload">
+                        <label class="btn-small btn-outline" style="display: inline-block; cursor: pointer; padding: 8px 16px; background: var(--button-primary); color: white; border-radius: 6px;">
+                            <i class="fas fa-upload"></i> Загрузить своё фото
+                        </label>
+                        <input type="file" id="avatarUpload" accept="image/png, image/jpeg, image/jpg" style="display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-info-section">
+                <div class="profile-card">
+                    <h2><i class="fas fa-id-card"></i> Информация об аккаунте</h2>
+                    <div class="profile-field">
+                        <label><i class="fas fa-user"></i> Имя</label>
+                        <div class="field-value" id="profileName">Загрузка...</div>
+                    </div>
+                    <div class="profile-field">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <div class="field-value" id="profileEmail">Загрузка...</div>
+                    </div>
+                    <div class="profile-field">
+                        <label><i class="fas fa-calendar-alt"></i> Дата регистрации</label>
+                        <div class="field-value" id="profileCreatedAt">Загрузка...</div>
+                    </div>
+                    <div class="profile-field">
+                        <label><i class="fas fa-chart-line"></i> Всего транзакций</label>
+                        <div class="field-value" id="profileTransactionsCount">0</div>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <h3><i class="fas fa-key"></i> Смена пароля</h3>
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label>Текущий пароль</label>
+                            <input type="password" id="currentPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Новый пароль (мин. 4 символа)</label>
+                            <input type="password" id="newPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Подтверждение нового пароля</label>
+                            <input type="password" id="confirmNewPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сменить пароль</button>
+                        <div id="passwordMessage"></div>
+                    </form>
+                </div>
+
+                <div class="profile-card danger-zone">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Опасная зона</h3>
+                    <p>Удаление аккаунта приведёт к безвозвратной потере всех данных.</p>
+                    <button id="deleteAccountBtn" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> Удалить аккаунт
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Подтверждение действия</h3>
+            <p id="modalMessage"></p>
+            <div class="modal-buttons">
+                <button id="modalConfirmBtn" class="btn btn-danger">Да, подтверждаю</button>
+                <button id="modalCancelBtn" class="btn btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ТЁМНАЯ ТЕМА ==========
+        function initTheme() {
+            const saved = localStorage.getItem('finhelper_theme');
+            if (saved === 'dark') {
+                document.body.classList.add('dark');
+                const icon = document.querySelector('#themeToggle i');
+                if (icon) icon.className = 'fas fa-moon';
+            }
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('finhelper_theme', isDark ? 'dark' : 'light');
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+        }
+        
+        initTheme();
+        document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+        
+        // ========== ДАННЫЕ ПОЛЬЗОВАТЕЛЯ ==========
+        const USERS_KEY = 'finhelper_users';
+        const CURRENT_USER_KEY = 'finhelper_current_user';
+        
+        function loadUsers() {
+            const stored = localStorage.getItem(USERS_KEY);
+            if (stored) return JSON.parse(stored);
+            const defaultUsers = {
+                'valet@mail.ru': {
+                    id: 'valet',
+                    name: 'Валет',
+                    email: 'valet@mail.ru',
+                    password: '1234',
+                    transactions: [],
+                    currency: '₽',
+                    createdAt: new Date().toISOString()
+                },
+                'demo@finhelper.ru': {
+                    id: 'demo',
+                    name: 'Демо Пользователь',
+                    email: 'demo@finhelper.ru',
+                    password: 'demo123',
+                    transactions: [],
+                    currency: '₽',
+                    createdAt: new Date().toISOString()
+                }
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+            return defaultUsers;
+        }
+        
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+        
+        function getCurrentUser() {
+            const u = localStorage.getItem(CURRENT_USER_KEY);
+            return u ? JSON.parse(u) : null;
+        }
+        
+        function logout() {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            window.location.href = 'index.html';
+        }
+        
+        const currentUser = getCurrentUser();
+        if (!currentUser) window.location.href = 'index.html';
+        
+        document.getElementById('userNameDisplay').innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.name}`;
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        
+        let users = loadUsers();
+        let userData = users[currentUser.email];
+        
+        if (userData) {
+            document.getElementById('profileName').innerHTML = `<strong>${userData.name}</strong>`;
+            document.getElementById('profileEmail').innerHTML = userData.email;
+            if (userData.createdAt) {
+                const date = new Date(userData.createdAt);
+                document.getElementById('profileCreatedAt').innerHTML = date.toLocaleDateString('ru-RU');
+            }
+            const transactionsCount = (userData.transactions || []).length;
+            document.getElementById('profileTransactionsCount').innerHTML = transactionsCount;
+        }
+        
+        // ========== АВАТАРЫ (РАБОТАЮТ!) ==========
+        
+        // Список аватаров из папки assets/avatars/
+        // ВАЖНО: положите свои фото в папку assets/avatars/ с именами avatar1.jpg, avatar2.jpg и т.д.
+        const avatarFiles = ['avatar1.jpg', 'avatar2.jpg', 'avatar3.jpg', 'avatar4.jpg', 'avatar5.jpg', 'avatar6.jpg'];
+        
+        function loadAvatar() {
+            const savedAvatar = localStorage.getItem(`avatar_${currentUser.email}`);
+            const avatarImg = document.getElementById('profileAvatar');
+            
+            if (savedAvatar && savedAvatar !== 'null' && savedAvatar !== 'undefined') {
+                avatarImg.src = savedAvatar;
+            } else {
+                // Аватар по умолчанию
+                avatarImg.src = 'assets/avatars/avatar1.jpg';
+            }
+            
+            // Если аватар не загрузился, показываем плейсхолдер
+            avatarImg.onerror = function() {
+                this.src = 'https://via.placeholder.com/180/0f3460/white?text=👤';
+            };
+        }
+        
+        function saveAvatar(avatarPath) {
+            localStorage.setItem(`avatar_${currentUser.email}`, avatarPath);
+            loadAvatar();
+            document.getElementById('avatarSelector').style.display = 'none';
+        }
+        
+        // Загрузка сетки аватаров из папки
+        function loadAvatarGrid() {
+            const grid = document.getElementById('avatarGrid');
+            grid.innerHTML = '';
+            
+            let loadedCount = 0;
+            
+            avatarFiles.forEach(file => {
+                const img = document.createElement('img');
+                img.src = `assets/avatars/${file}`;
+                img.className = 'avatar-option';
+                img.setAttribute('data-path', `assets/avatars/${file}`);
+                
+                img.onload = function() {
+                    loadedCount++;
+                    // Все загрузилось успешно
+                };
+                
+                img.onerror = function() {
+                    // Если файла нет, показываем эмодзи вместо него
+                    this.style.display = 'none';
+                    const index = avatarFiles.indexOf(file);
+                    const emojis = ['👤', '👨‍💻', '👩‍💻', '💰', '⭐', '🎯'];
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'avatar-option';
+                    placeholder.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:40px;background:#e0e0e0;';
+                    placeholder.innerText = emojis[index] || '👤';
+                    placeholder.setAttribute('data-path', emojis[index]);
+                    placeholder.addEventListener('click', function() {
+                        saveAvatar(this.getAttribute('data-path'));
+                    });
+                    grid.appendChild(placeholder);
+                };
+                
+                img.addEventListener('click', function() {
+                    saveAvatar(this.getAttribute('data-path'));
+                });
+                
+                grid.appendChild(img);
+            });
+        }
+        
+        loadAvatar();
+        loadAvatarGrid();
+        
+        // Кнопка выбора аватара
+        document.getElementById('changeAvatarBtn').addEventListener('click', function() {
+            const selector = document.getElementById('avatarSelector');
+            selector.style.display = selector.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        // Загрузка своего фото
+        const avatarUpload = document.getElementById('avatarUpload');
+        const uploadLabel = document.querySelector('.avatar-upload label');
+        
+        if (uploadLabel) {
+            uploadLabel.addEventListener('click', function(e) {
+                e.preventDefault();
+                avatarUpload.click();
+            });
+        }
+        
+        avatarUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.match('image.*')) {
+                alert('Пожалуйста, выберите изображение (PNG, JPG, JPEG)');
+                return;
+            }
+            
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Файл слишком большой! Максимум 2 МБ');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                saveAvatar(event.target.result);
+            };
+            reader.readAsDataURL(file);
+            avatarUpload.value = '';
+        });
+        
+        // ========== СМЕНА ПАРОЛЯ ==========
+        document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNew = document.getElementById('confirmNewPassword').value;
+            const messageDiv = document.getElementById('passwordMessage');
+            
+            if (userData.password !== currentPassword) {
+                messageDiv.innerHTML = '<div class="error-message">❌ Неверный текущий пароль</div>';
+                return;
+            }
+            
+            if (newPassword.length < 4) {
+                messageDiv.innerHTML = '<div class="error-message">❌ Новый пароль должен быть не менее 4 символов</div>';
+                return;
+            }
+            
+            if (newPassword !== confirmNew) {
+                messageDiv.innerHTML = '<div class="error-message">❌ Пароли не совпадают</div>';
+                return;
+            }
+            
+            userData.password = newPassword;
+            users[currentUser.email] = userData;
+            saveUsers(users);
+            
+            messageDiv.innerHTML = '<div class="success-message">✅ Пароль успешно изменён!</div>';
+            
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        });
+        
+        // ========== УДАЛЕНИЕ АККАУНТА ==========
+        const modal = document.getElementById('confirmModal');
+        let pendingAction = null;
+        
+        function showModal(message, onConfirm) {
+            document.getElementById('modalMessage').innerText = message;
+            modal.style.display = 'flex';
+            pendingAction = onConfirm;
+        }
+        
+        function hideModal() {
+            modal.style.display = 'none';
+            pendingAction = null;
+        }
+        
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+            if (pendingAction) pendingAction();
+            hideModal();
+        });
+        
+        document.getElementById('modalCancelBtn').addEventListener('click', hideModal);
+        
+        document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+            showModal('Вы уверены, что хотите удалить аккаунт? Все данные будут потеряны.', () => {
+                delete users[currentUser.email];
+                saveUsers(users);
+                localStorage.removeItem(`avatar_${currentUser.email}`);
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>
